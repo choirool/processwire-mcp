@@ -1,5 +1,5 @@
 {
-    "name": "your-organization/processwire-mcp-server",
+    "name": "choirool/processwire-mcp",
     "description": "Minimal PHP MCP server scaffold for ProcessWire (implements guideline)",
     "type": "library",
     "license": "MIT",
@@ -23,19 +23,21 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^9.6|^10.5"
-    }
-
-    ,
+    },
     "authors": [
         {
-            "name": "Your Name",
-            "email": "dev@example.com"
+            "name": "choirool"
         }
     ],
     "keywords": ["processwire","mcp","mcp-server","php"],
-    "homepage": "https://github.com/your-organization/processwire-mcp-server",
+    "homepage": "https://github.com/choirool/processwire-mcp",
     "support": {
-        "issues": "https://github.com/your-organization/processwire-mcp-server/issues",
-        "source": "https://github.com/your-organization/processwire-mcp-server"
+        "issues": "https://github.com/choirool/processwire-mcp/issues",
+        "source": "https://github.com/choirool/processwire-mcp"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "1.0-dev"
+        }
     }
 }
