@@ -38,6 +38,99 @@ php server.php --transport=http --host=127.0.0.1 --port=8080
 
 Then browse http://127.0.0.1:8080/ to see the tools list, or call /{toolName}?param=value to run an example tool.
 
+Using VS Code (developer convenience)
+-----------------------------------
+
+This project can be easily developed, run and debugged from Visual Studio Code. Below are recommended steps and example configuration you can drop into `.vscode/` in this project.
+
+1) Recommended extensions
+
+- PHP Debug (felixfbecker.php-debug) — attach/launch debugging sessions with Xdebug
+- PHP Intelephense (bmewburn.vscode-intelephense-client) — code intelligence
+- Composer (ikappas.vscode-composer) — helper commands
+- PHPUnit (emallin.phpunit) — test runner integration
+
+2) Install dependencies
+
+Open the project in VS Code and run the Terminal → New Terminal then:
+
+```bash
+composer install
+```
+
+3) Launch / debug server
+
+If you have Xdebug configured, you can add the following debug config to `.vscode/launch.json` and use the VS Code debug panel to start the server under the debugger.
+
+Example `.vscode/launch.json` configuration:
+
+```json
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "PHP: Run server (stdio transport)",
+			"type": "php",
+			"request": "launch",
+			"program": "${workspaceFolder}/server.php",
+			"args": ["--transport=stdio"],
+			"cwd": "${workspaceFolder}",
+			"runtimeExecutable": "php"
+		},
+		{
+			"name": "PHP: Run server (http transport)",
+			"type": "php",
+			"request": "launch",
+			"program": "${workspaceFolder}/server.php",
+			"args": ["--transport=http","--host=127.0.0.1","--port=8080"],
+			"cwd": "${workspaceFolder}",
+			"runtimeExecutable": "php"
+		}
+	]
+}
+```
+
+Notes: the debug launch will start the script using the system PHP binary. Make sure PHP is accessible in PATH and Xdebug is enabled with `xdebug.mode=debug`.
+
+4) Use VS Code Tasks
+
+You can add tasks to run common commands (install, run tests) from the command palette or terminal.
+
+Example `.vscode/tasks.json`:
+
+```json
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "composer install",
+			"type": "shell",
+			"command": "composer install",
+			"problemMatcher": []
+		},
+		{
+			"label": "phpunit",
+			"type": "shell",
+			"command": "vendor/bin/phpunit --colors=always",
+			"problemMatcher": []
+		},
+		{
+			"label": "discover tools",
+			"type": "shell",
+			"command": "php server.php --discover",
+			"problemMatcher": []
+		}
+	]
+}
+```
+
+5) Running / testing
+
+- Use the VS Code debug panel to start a server configuration and add breakpoints in `src/` to debug handler/tool invocation.
+- Use the 'phpunit' task or PHPUnit extension to run unit tests from the editor.
+
+That's it — with these small helpers you can iterate quickly in VS Code and run the MCP server or tests with editor integrations.
+
 Integration test setup
 ----------------------
 
