@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PHP: Run server (stdio transport)",
+      "type": "php",
+      "request": "launch",
+      "program": "${workspaceFolder}/vendor/bin/pw-mcp",
+      "args": ["run","--transport=stdio"],
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "php"
+    },
+    {
+      "name": "PHP: Run server (http transport)",
+      "type": "php",
+      "request": "launch",
+      "program": "${workspaceFolder}/vendor/bin/pw-mcp",
+      "args": ["run","--transport=http","--host=127.0.0.1","--port=8080"],
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "php"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Lightweight CLI helper for consumers: vendor/bin/pw-mcp
+// Provides small convenience commands: install, run, discover, help
+
+function run(string $cmd)
+{
+    passthru($cmd, $exit);
+    return $exit;
+}
+
+$argv = $_SERVER['argv'];
+$cwd = getcwd() ?: __DIR__;
+$self = __FILE__;
+$pkgRoot = realpath(__DIR__ . '/..') ?: __DIR__ . '/..';
+
+array_shift($argv); // script name
+$cmd = array_shift($argv) ?? 'help';
+
+if (in_array($cmd, ['-h','--help','help'])) {
+    echo "pw-mcp — helper to run the ProcessWire MCP server from vendor/bin\n";
+    echo "\nUsage:\n";
+    echo "  pw-mcp install [--editor-config]   Create recommended config files in your project root\n";
+    echo "  pw-mcp run [--transport=stdio|http] [--host=127.0.0.1] [--port=8080]   Start the packaged server.php\n";
+    echo "  pw-mcp discover                     Run discovery and list tools (uses packaged server.php)\n";
+    echo "  pw-mcp help                         Show this help\n";
+    exit(0);
+}
+
+if ($cmd === 'install') {
+    // parse flags: --editor-config (legacy), --vscode, --phpstorm, --all, --force
+    $requested = array_filter($argv, fn($a)=>str_starts_with($a,'--'));
+    $force = in_array('--force', $requested, true);
+    $doVscode = in_array('--vscode', $requested, true) || in_array('--all', $requested, true) || empty($requested);
+    $doPhpstorm = in_array('--phpstorm', $requested, true) || in_array('--all', $requested, true);
+
+    // always create a project root .mcp.json unless explicitly skipped
+    $editorConfig = "$cwd/.mcp.json";
+    $createRoot = !file_exists($editorConfig) || $force;
+
+    if ($createRoot) {
+        $content = json_encode([
+            'mcpServers' => [
+                'processwire-mcp' => [
+                    'command' => 'vendor/bin/pw-mcp',
+                    'args' => ['run','--transport=stdio'],
+                    'type' => 'stdio',
+                ]
+            ]
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        if (file_put_contents($editorConfig, $content) !== false) {
+            echo "Wrote editor helper file: $editorConfig\n";
+        } else {
+            fwrite(STDERR, "Failed writing $editorConfig — check permissions\n");
+            exit(1);
+        }
+    } else {
+        echo "$editorConfig already exists (use --force to overwrite)\n";
+    }
+
+    // optionally install VS Code snippets
+    if ($doVscode) {
+        $vscodeDir = "$cwd/.vscode";
+        if (!is_dir($vscodeDir)) {
+            if (!mkdir($vscodeDir, 0755, true)) {
+                fwrite(STDERR, "Failed creating $vscodeDir — check permissions\n");
+                exit(1);
+            }
+        }
+
+        $templates = [
+            'resources/editor-templates/vscode-mcp.json' => $vscodeDir . '/mcp.json',
+            'resources/editor-templates/vscode-launch.json' => $vscodeDir . '/launch.json',
+            'resources/editor-templates/vscode-tasks.json' => $vscodeDir . '/tasks.json',
+        ];
+
+        foreach ($templates as $src => $dest) {
+            $srcFile = $pkgRoot . '/' . $src;
+            if (!is_file($srcFile)) {
+                continue;
+            }
+            if (!file_exists($dest) || $force) {
+                copy($srcFile, $dest);
+                echo "Wrote $dest\n";
+            } else {
+                echo "$dest already exists (use --force to overwrite)\n";
+            }
+        }
+    }
+
+    // optionally install PhpStorm helper sample
+    if ($doPhpstorm) {
+        $dest = "$cwd/.phpstorm-mcp.json";
+        $srcFile = $pkgRoot . '/resources/editor-templates/phpstorm-mcp.json';
+        if (is_file($srcFile)) {
+            if (!file_exists($dest) || $force) {
+                copy($srcFile, $dest);
+                echo "Wrote $dest\n";
+            } else {
+                echo "$dest already exists (use --force to overwrite)\n";
+            }
+        }
+    }
+
+    // also show quick next steps
+    echo "\nNext steps:\n";
+    echo " - Start the MCP server (stdio): vendor/bin/pw-mcp run --transport=stdio\n";
+    echo " - Or start HTTP transport: vendor/bin/pw-mcp run --transport=http --host=127.0.0.1 --port=8080\n";
+    echo " - To discover available tools: vendor/bin/pw-mcp discover\n";
+
+    exit(0);
+}
+
+if ($cmd === 'discover') {
+    $file = $pkgRoot . '/server.php';
+    if (!is_file($file)) {
+        fwrite(STDERR, "Cannot locate server.php in package at $file\n");
+        exit(1);
+    }
+    $cmdline = escapeshellarg((string)PHP_BINARY) . ' ' . escapeshellarg($file) . ' --discover';
+    exit(run($cmdline));
+}
+
+if ($cmd === 'run') {
+    $opts = [];
+    foreach ($argv as $a) {
+        if (str_starts_with($a, '--')) {
+            $opts[] = $a;
+        }
+    }
+
+    $file = $pkgRoot . '/server.php';
+    if (!is_file($file)) {
+        fwrite(STDERR, "Cannot locate server.php in package at $file\n");
+        exit(1);
+    }
+
+    $cmdline = escapeshellarg((string)PHP_BINARY) . ' ' . escapeshellarg($file)
+        . ' ' . implode(' ', array_map('escapeshellarg', $opts));
+
+    // pass through stdin/out so this script can act as a thin wrapper
+    exit(run($cmdline));
+}
+
+// default: show help
+fwrite(STDERR, "Unknown command: $cmd\n\n");
+exit(2);

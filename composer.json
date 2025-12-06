@@ -16,9 +16,11 @@
                 "Mcp\\": "src/"
         }
     },
+    "bin": ["bin/pw-mcp"],
     "scripts": {
-        "start": "php server.php",
-        "discover": "php server.php --discover",
+        "start": "vendor/bin/pw-mcp run --transport=stdio",
+        "discover": "vendor/bin/pw-mcp discover",
+        "setup": "vendor/bin/pw-mcp install",
         "test": "vendor/bin/phpunit --colors=always"
     },
     "require-dev": {

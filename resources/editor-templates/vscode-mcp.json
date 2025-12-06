@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "processwire-mcp": {
+      "command": "vendor/bin/pw-mcp",
+      "args": ["run", "--transport=stdio"],
+      "type": "stdio"
+    }
+  }
+}

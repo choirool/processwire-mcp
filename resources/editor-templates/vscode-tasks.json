@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "pw-mcp: start",
+      "type": "shell",
+      "command": "vendor/bin/pw-mcp run --transport=stdio",
+      "problemMatcher": []
+    },
+    {
+      "label": "pw-mcp: discover",
+      "type": "shell",
+      "command": "vendor/bin/pw-mcp discover",
+      "problemMatcher": []
+    }
+  ]
+}

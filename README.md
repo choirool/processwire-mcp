@@ -217,6 +217,51 @@ Notes:
 - Replace `your-organization` with your GitHub organization or vendor name. The example `homepage`, `support` and `authors` in `composer.json` should also be updated to match your project.
 - After publishing on Packagist, consumers can require the package directly with `composer require your-organization/processwire-mcp-server`.
 
+Quick setup (after composer require)
+-----------------------------------
+
+Once the package is required in your project, helper commands are exposed via `vendor/bin/pw-mcp`.
+Use these to scaffold editor helper files and to run or discover the packaged MCP server:
+
+```bash
+# create a simple editor helper file in the current project
+vendor/bin/pw-mcp install
+
+# run the server using stdio transport
+vendor/bin/pw-mcp run --transport=stdio
+
+# discover available tools (printed to stdout)
+vendor/bin/pw-mcp discover
+```
+
+Composer scripts are also installed (available in your project after requiring this package):
+
+```bash
+composer setup     # run vendor/bin/pw-mcp install
+composer start     # run vendor/bin/pw-mcp run --transport=stdio
+composer discover  # run vendor/bin/pw-mcp discover
+```
+
+Installer options
+-----------------
+
+The `install` helper supports a few convenience flags to write editor snippets and example configurations into your project:
+
+- `--vscode` — write `.mcp.json` and helper `.vscode/launch.json` + `.vscode/tasks.json` configured to run `vendor/bin/pw-mcp`.
+- `--phpstorm` — write a `.phpstorm-mcp.json` sample file for JetBrains editors that points to `vendor/bin/pw-mcp`.
+- `--all` — write both VS Code and PhpStorm examples.
+- `--force` — overwrite any existing files when running the installer.
+
+Examples:
+
+```bash
+# create editor helper + VS Code integration files
+vendor/bin/pw-mcp install --vscode
+
+# write both vscode and phpstorm samples, overwrite existing files
+vendor/bin/pw-mcp install --all --force
+```
+
 Publishing to Packagist
 -----------------------
 
