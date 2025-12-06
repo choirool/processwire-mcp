@@ -1,0 +1,41 @@
+{
+    "name": "your-organization/processwire-mcp-server",
+    "description": "Minimal PHP MCP server scaffold for ProcessWire (implements guideline)",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "php-mcp/server": "^3.3",
+        "react/http": "^1.11",
+        "symfony/console": "^6.4",
+        "ext-pdo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+                "App\\": "src/",
+                "Mcp\\": "src/"
+        }
+    },
+    "scripts": {
+        "start": "php server.php",
+        "discover": "php server.php --discover",
+        "test": "vendor/bin/phpunit --colors=always"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6|^10.5"
+    }
+
+    ,
+    "authors": [
+        {
+            "name": "Your Name",
+            "email": "dev@example.com"
+        }
+    ],
+    "keywords": ["processwire","mcp","mcp-server","php"],
+    "homepage": "https://github.com/your-organization/processwire-mcp-server",
+    "support": {
+        "issues": "https://github.com/your-organization/processwire-mcp-server/issues",
+        "source": "https://github.com/your-organization/processwire-mcp-server"
+    }
+}
