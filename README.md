@@ -92,6 +92,34 @@ composer require your-organization/processwire-mcp-server:dev-main
 composer require your-organization/processwire-mcp-server:dev-main --prefer-source
 ```
 
+Require directly from a GitHub repository (no Packagist)
+------------------------------------------------------
+
+If you want to use the package directly from GitHub without publishing to Packagist, add a VCS repository entry to your consuming project's `composer.json` then require a branch or tag. Example:
+
+1) Add the VCS repository to your project's `composer.json`:
+
+```json
+{
+	"repositories": [
+		{
+			"type": "vcs",
+			"url": "https://github.com/choirool/processwire-mcp"
+		}
+	]
+}
+```
+
+2) Require the package from the repo (here we use the master branch):
+
+```bash
+composer require choirool/processwire-mcp:dev-master --prefer-source
+```
+
+Notes:
+- Use `--prefer-source` if you want composer to clone the repository (useful for development and patching). Omit it to install a distribution archive when available.
+- You can also reference a specific tag or commit (`choirool/processwire-mcp:1.0.0` or `choirool/processwire-mcp:dev-master#commit-hash`).
+
 Notes:
 - Replace `your-organization` with your GitHub organization or vendor name. The example `homepage`, `support` and `authors` in `composer.json` should also be updated to match your project.
 - After publishing on Packagist, consumers can require the package directly with `composer require your-organization/processwire-mcp-server`.
