@@ -1,5 +1,6 @@
 #!/usr/bin/env php
 <?php
+
 declare(strict_types=1);
 
 // Lightweight CLI helper for consumers: vendor/bin/pw-mcp
@@ -19,7 +20,7 @@ $pkgRoot = realpath(__DIR__ . '/..') ?: __DIR__ . '/..';
 array_shift($argv); // script name
 $cmd = array_shift($argv) ?? 'help';
 
-if (in_array($cmd, ['-h','--help','help'])) {
+if (in_array($cmd, ['-h', '--help', 'help'])) {
     echo "pw-mcp — helper to run the ProcessWire MCP server from vendor/bin\n";
     echo "\nUsage:\n";
     echo "  pw-mcp install [--editor-config]   Create recommended config files in your project root\n";
@@ -31,7 +32,7 @@ if (in_array($cmd, ['-h','--help','help'])) {
 
 if ($cmd === 'install') {
     // parse flags: --editor-config (legacy), --vscode, --phpstorm, --all, --force
-    $requested = array_filter($argv, fn($a)=>str_starts_with($a,'--'));
+    $requested = array_filter($argv, fn($a) => str_starts_with($a, '--'));
     $force = in_array('--force', $requested, true);
     $doVscode = in_array('--vscode', $requested, true) || in_array('--all', $requested, true) || empty($requested);
     $doPhpstorm = in_array('--phpstorm', $requested, true) || in_array('--all', $requested, true);
@@ -45,7 +46,7 @@ if ($cmd === 'install') {
             'mcpServers' => [
                 'processwire-mcp' => [
                     'command' => 'vendor/bin/pw-mcp',
-                    'args' => ['run','--transport=stdio'],
+                    'args' => ['run', '--transport=stdio'],
                     'type' => 'stdio',
                 ]
             ]
